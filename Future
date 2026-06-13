@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aman Raj — War Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#000000;
+    --white:#FFFFFF;
+    --off-white:#F7F7F7;
+    --accent:#3A6B4A;
+    --accent-faint:rgba(58,107,74,0.10);
+    --grey-mid:#333333;
+    --grey-light:#777777;
+    --grey-border:#E0E0E0;
+    --font:'DM Sans',sans-serif;
+    --mono:ui-monospace,'SF Mono',Menlo,monospace;
+    --ease:cubic-bezier(0.22,1,0.36,1);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;font-size:16px;}
+  body{font-family:var(--font);background:var(--white);color:var(--black);-webkit-font-smoothing:antialiased;line-height:1.65;}
+  a{color:inherit;text-decoration:none;}
+  .container{max-width:1080px;margin:0 auto;padding:0 48px;}
+  @media (max-width:680px){.container{padding:0 22px;}}
+
+  /* ───── TOP BAR + NAV ───── */
+  .topbar{position:sticky;top:0;z-index:500;background:var(--white);border-bottom:1px solid var(--grey-border);}
+  .topbar-inner{display:flex;align-items:center;justify-content:space-between;height:60px;}
+  .logo{font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;}
+  .logo span{color:var(--accent);}
+  .navtabs{display:flex;flex-wrap:wrap;gap:2px;padding:10px 0 14px;}
+  .navtabs button{
+    font-family:var(--font);font-size:12.5px;font-weight:500;color:#555;
+    background:transparent;border:1px solid transparent;border-radius:8px;
+    padding:7px 13px;cursor:pointer;transition:color .2s,background .2s;
+  }
+  .navtabs button:hover{color:var(--black);background:var(--off-white);}
+  .navtabs button.active{background:var(--black);color:var(--white);font-weight:600;}
+
+  /* ───── PAGES ───── */
+  .page{display:none;}
+  .page.active{display:block;animation:fadeUp .45s var(--ease);}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+
+  /* ───── PAGE HEAD ───── */
+  .pagehead{padding:84px 0 64px;}
+  .eyebrow{
+    font-size:11px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;
+    color:var(--grey-mid);margin-bottom:28px;display:flex;align-items:center;gap:14px;
+  }
+  .eyebrow::before{content:'';width:32px;height:1px;background:var(--accent);flex-shrink:0;}
+  .pagehead h2{font-size:clamp(36px,5.4vw,64px);font-weight:800;line-height:1.0;letter-spacing:-0.04em;margin-bottom:14px;}
+  .pagehead .role{font-size:clamp(18px,2.6vw,30px);font-weight:300;letter-spacing:-0.03em;color:var(--grey-light);margin-bottom:26px;}
+  .pagehead .lede{font-size:16px;line-height:1.75;color:var(--grey-mid);max-width:600px;}
+
+  /* ───── SECTIONS ───── */
+  section{padding:84px 0;}
+  section.alt{background:var(--off-white);}
+  .kicker{font-size:10px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;}
+  h3.sec-title{font-size:clamp(24px,3.2vw,34px);font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin-bottom:26px;}
+  h4{font-weight:700;font-size:16px;margin-bottom:8px;letter-spacing:-0.01em;}
+  p{color:var(--grey-mid);max-width:660px;}
+  p+p{margin-top:13px;}
+  strong{font-weight:700;color:var(--black);}
+
+  /* ───── PILLS ───── */
+  .pill{
+    display:inline-flex;align-items:center;gap:7px;
+    border:1px solid var(--grey-border);background:var(--white);border-radius:999px;
+    font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;
+    color:var(--grey-light);padding:6px 13px;
+  }
+  .pill .dot{width:6px;height:6px;border-radius:50%;background:var(--grey-border);}
+  .pill.live{color:var(--accent);border-color:rgba(58,107,74,0.35);background:var(--accent-faint);}
+  .pill.live .dot{background:var(--accent);}
+  .pill.dark{background:var(--black);color:var(--white);border-color:var(--black);}
+  .pill.dark .dot{background:var(--accent);}
+
+  /* ───── CARDS ───── */
+  .card{background:var(--white);border:1px solid var(--grey-border);border-radius:18px;padding:24px;}
+  .card .cell-k{font-size:9px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--accent);margin-bottom:9px;}
+  .card .cell-v{font-size:13.5px;line-height:1.65;color:var(--grey-mid);}
+  .cardgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:760px){.cardgrid{grid-template-columns:1fr;}}
+
+  /* ───── OFFER (testimonial-style accent card) ───── */
+  .offer{
+    background:var(--white);border:1px solid var(--grey-border);border-left:3px solid var(--accent);
+    border-radius:20px;padding:30px 34px;margin:8px 0 28px;
+    font-size:clamp(18px,1.8vw,23px);font-weight:650;line-height:1.42;letter-spacing:-0.025em;color:var(--black);
+    display:flex;gap:18px;align-items:flex-start;
+  }
+  .offer .qmark{
+    flex-shrink:0;width:42px;height:42px;border-radius:50%;
+    border:1px solid var(--grey-border);background:var(--off-white);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;padding-top:7px;
+  }
+
+  /* ───── STAT ROWS ───── */
+  .stats{margin-top:8px;}
+  .stat{border-top:1px solid var(--grey-border);padding:26px 0;display:flex;align-items:baseline;gap:26px;flex-wrap:wrap;}
+  .stat:last-child{border-bottom:1px solid var(--grey-border);}
+  .stat-num{font-size:42px;font-weight:800;letter-spacing:-0.04em;line-height:1;min-width:150px;}
+  .stat-num .ac{color:var(--accent);}
+  .stat-desc{font-size:12px;font-weight:500;letter-spacing:0.07em;text-transform:uppercase;color:var(--grey-mid);}
+
+  /* ───── TABLES ───── */
+  .tablecard{background:var(--white);border:1px solid var(--grey-border);border-radius:18px;overflow:hidden;margin-top:8px;}
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  th{
+    text-align:left;font-size:9.5px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;
+    color:var(--grey-light);background:var(--off-white);
+    border-bottom:1px solid var(--grey-border);padding:13px 20px;
+  }
+  td{border-bottom:1px solid var(--grey-border);padding:16px 20px;vertical-align:top;color:var(--grey-mid);}
+  tr:last-child td{border-bottom:none;}
+  td:first-child{font-weight:700;color:var(--black);width:26%;}
+  .price{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--black);white-space:nowrap;}
+  .price em{font-style:normal;color:var(--accent);}
+
+  /* ───── NOTE ───── */
+  .note{background:var(--accent-faint);border:1px solid rgba(58,107,74,0.22);border-radius:16px;padding:18px 22px;margin-top:24px;font-size:14px;color:var(--grey-mid);max-width:none;}
+  .note .tag{font-size:9.5px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:7px;}
+
+  /* ───── CHECKLISTS ───── */
+  .checklist{list-style:none;margin-top:6px;}
+  .checklist li{font-size:14.5px;color:var(--grey-mid);padding:10px 0 10px 30px;position:relative;border-bottom:1px solid var(--grey-border);}
+  .checklist li:last-child{border-bottom:none;}
+  .checklist li::before{content:"";position:absolute;left:2px;top:17px;width:12px;height:12px;border:2px solid var(--accent);border-radius:4px;}
+
+  /* ───── SCRIPT (browser-bar card) ───── */
+  .script{background:var(--white);border:1px solid var(--grey-border);border-radius:18px;overflow:hidden;margin-top:10px;box-shadow:0 12px 40px rgba(0,0,0,0.06);}
+  .script-head{
+    background:var(--off-white);border-bottom:1px solid var(--grey-border);
+    padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .sdots{display:flex;gap:6px;flex-shrink:0;}
+  .sdots span{width:10px;height:10px;border-radius:50%;}
+  .sdots span:nth-child(1){background:#ff5f57;}
+  .sdots span:nth-child(2){background:#febc2e;}
+  .sdots span:nth-child(3){background:#28c840;}
+  .script-title{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--grey-mid);}
+  .script-sub{font-size:12px;color:var(--grey-light);margin-left:auto;}
+  .script-body{padding:24px 26px;font-size:14px;line-height:1.75;white-space:pre-line;color:var(--grey-mid);}
+
+  /* ───── TIMETABLE ───── */
+  .timetable{margin-top:8px;}
+  .trow{border-top:1px solid var(--grey-border);padding:15px 0;display:grid;grid-template-columns:140px 1fr;gap:20px;font-size:14.5px;color:var(--grey-mid);}
+  .trow:last-child{border-bottom:1px solid var(--grey-border);}
+  .trow .t{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--black);padding-top:3px;letter-spacing:0.02em;}
+  .trow.protected{background:var(--accent-faint);border-radius:12px;padding-left:14px;padding-right:14px;border-top-color:transparent;}
+  @media (max-width:680px){.trow{grid-template-columns:1fr;gap:3px;}}
+
+  /* ───── BIG DAY CARDS ───── */
+  .bigday{background:var(--white);border:1px solid var(--grey-border);border-radius:18px;padding:26px 28px;margin-bottom:14px;}
+  .bigday .dnum{font-size:10px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--accent);margin-bottom:5px;}
+  .bigday h4{font-size:18px;margin-bottom:12px;}
+
+  /* ───── RULES ───── */
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .rules .card h4{font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:14px;}
+  .rules ul{list-style:none;}
+  .rules li{font-size:13.5px;color:var(--grey-mid);padding:6px 0 6px 24px;position:relative;}
+  .rules .do li::before{content:"+";position:absolute;left:0;font-weight:800;color:var(--accent);}
+  .rules .dont li::before{content:"–";position:absolute;left:0;font-weight:800;color:#B45050;}
+  @media (max-width:760px){.rules{grid-template-columns:1fr;}}
+
+  /* ───── TARGETS ───── */
+  .targets{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px;}
+  .targets .card{padding:22px 20px;}
+  .targets .n{font-size:34px;font-weight:800;letter-spacing:-0.04em;line-height:1;}
+  .targets .n .ac{color:var(--accent);}
+  .targets .l{font-size:10.5px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--grey-mid);margin-top:9px;line-height:1.55;}
+  @media (max-width:760px){.targets{grid-template-columns:1fr 1fr;}}
+
+  /* ───── DIAGRAMS ───── */
+  .diagram{background:var(--white);border:1px solid var(--grey-border);border-radius:18px;padding:30px 26px 20px;margin:26px 0 6px;}
+  section.alt .diagram{box-shadow:0 12px 40px rgba(0,0,0,0.05);}
+  .diagram svg{width:100%;height:auto;display:block;}
+  .dcap{font-size:10px;font-weight:600;letter-spacing:0.13em;text-transform:uppercase;color:var(--grey-light);margin-top:16px;padding-top:14px;border-top:1px solid var(--grey-border);}
+
+  footer{border-top:1px solid var(--grey-border);padding:34px 0 60px;font-size:12px;color:var(--grey-light);}
+  footer .container{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  footer b{color:var(--black);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;font-size:11px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="container">
+    <div class="topbar-inner">
+      <div class="logo">Aman Raj <span>/</span> War Room</div>
+      <div class="pill live"><span class="dot"></span>Mission: ₹50K in 7 days</div>
+    </div>
+    <div class="navtabs">
+      <button class="active" data-page="overview">Overview</button>
+      <button data-page="close7">₹50K in 7 Days</button>
+      <button data-page="daily">Daily Timetable</button>
+      <button data-page="plan">30-Day Plan</button>
+      <button data-page="vendors">Hospitality Vendors</button>
+      <button data-page="hotels">Hotels &amp; MarComs</button>
+      <button data-page="founders">Founders</button>
+      <button data-page="laundry">US/EU/JP Laundry</button>
+      <button data-page="accounting">Accounting</button>
+      <button data-page="d2c">D2C</button>
+      <button data-page="health">Healthcare</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== OVERVIEW ============================== -->
+<div class="page active" id="overview">
+  <div class="container pagehead">
+    <div class="eyebrow">Page 01 — Overview</div>
+    <h2>One engine. Two doors.</h2>
+    <div class="role">Seven days to the first signed deal.</div>
+    <p class="lede">The core business: building and running lead-generation engines. The immediate mission: one signed deal worth ₹50,000+ within 7 days. 70% of all firepower goes to the two doors where the story is category-of-one. Everything else runs on autopilot.</p>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="kicker">Reality Check</div>
+      <h3 class="sec-title">What we're working with</h3>
+      <div class="cardgrid">
+        <div class="card"><div class="cell-k">Capacity</div><div class="cell-v">15 focused hours/day. 50 safe cold emails/day on Instantly. Calls + NCR in-person meetings: yes. Payments + 50% advance: ready.</div></div>
+        <div class="card"><div class="cell-k">Proof in hand</div><div class="cell-v">Testimonials already collected. Quick Clean numbers (40% SQL lift, ₹50 Cr pipeline), AccountX (70–80 leads/mo), B&amp;B (2.5× ROAS). Reach into 1000+ hotel ownership groups.</div></div>
+        <div class="card"><div class="cell-k">Hard truths</div><div class="cell-v">No warm buyer exists today — the deal must be manufactured from cold-warm volume. Quick Clean leadership is not a channel (the brand and numbers stay in every pitch — that work is earned). MarCom group: member but unknown — DMs must carry their own weight.</div></div>
+        <div class="card"><div class="cell-k">Protected</div><div class="cell-v">One live interview process. Two hours daily are walled off for the job track, no matter how hot the freelance pipeline gets.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="container">
+      <div class="kicker">Firepower Split</div>
+      <h3 class="sec-title">Where the 15 hours go</h3>
+      <div class="diagram">
+        <svg viewBox="0 0 860 180" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+          <rect x="6" y="26" width="426" height="66" rx="14" fill="rgba(58,107,74,0.10)" stroke="#3A6B4A" stroke-width="1.5"/>
+          <text x="26" y="55" fill="#000" font-size="14" font-weight="700">DOOR 1 — HOSPITALITY VENDORS</text>
+          <text x="26" y="76" fill="#777" font-size="11">emails + calls + NCR meetings</text>
+          <text x="412" y="66" fill="#3A6B4A" font-size="22" font-weight="800" text-anchor="end">40%</text>
+
+          <rect x="444" y="26" width="266" height="66" rx="14" fill="rgba(58,107,74,0.10)" stroke="#3A6B4A" stroke-width="1.5"/>
+          <text x="464" y="55" fill="#000" font-size="14" font-weight="700">DOOR 2 — MARCOMS</text>
+          <text x="464" y="76" fill="#777" font-size="11">DMs + free teardowns</text>
+          <text x="690" y="66" fill="#3A6B4A" font-size="22" font-weight="800" text-anchor="end">30%</text>
+
+          <rect x="722" y="26" width="132" height="66" rx="14" fill="#000"/>
+          <text x="788" y="55" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">JOB TRACK</text>
+          <text x="788" y="78" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">15%</text>
+
+          <rect x="6" y="108" width="848" height="48" rx="14" fill="#fff" stroke="#E0E0E0" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <text x="26" y="137" fill="#777" font-size="12">AUTOPILOT 15% — founder/accounting sequences on Instantly · laundry domain warmup · portfolio fixes</text>
+        </svg>
+        <div class="dcap">Fig 01 — Daily firepower allocation, week 1</div>
+      </div>
+      <p style="margin-top:22px;">The two doors got picked on one criterion: where does the unanswerable pitch live? Vendors hear <strong>"I have direct reach into 1000+ hotel ownership groups."</strong> MarComs hear <strong>"qualified wedding inquiries on your sales team's phone."</strong> No other freelancer emailing them today can say either sentence.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="kicker">Deal Math</div>
+      <h3 class="sec-title">How one deal gets manufactured in 7 days</h3>
+      <div class="diagram">
+        <svg viewBox="0 0 860 304" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+          <polygon points="80,18 780,18 700,74 160,74" fill="#F7F7F7" stroke="#E0E0E0" stroke-width="1.5"/>
+          <text x="430" y="52" fill="#333" font-size="13.5" font-weight="600" text-anchor="middle">350 EMAILS + 35 DMs + 70 CALLS + 100 LINKEDIN</text>
+          <polygon points="160,82 700,82 630,138 230,138" fill="#F7F7F7" stroke="#E0E0E0" stroke-width="1.5"/>
+          <text x="430" y="116" fill="#333" font-size="13.5" font-weight="600" text-anchor="middle">~30 REPLIES</text>
+          <polygon points="230,146 630,146 560,202 300,202" fill="rgba(58,107,74,0.08)" stroke="#3A6B4A" stroke-width="1.2"/>
+          <text x="430" y="180" fill="#333" font-size="13.5" font-weight="600" text-anchor="middle">10–12 REAL CONVERSATIONS</text>
+          <polygon points="300,210 560,210 510,266 350,266" fill="rgba(58,107,74,0.16)" stroke="#3A6B4A" stroke-width="1.5"/>
+          <text x="430" y="244" fill="#000" font-size="13.5" font-weight="700" text-anchor="middle">3–4 PROPOSALS</text>
+          <text x="430" y="296" fill="#3A6B4A" font-size="16" font-weight="800" text-anchor="middle">→ 1–2 CLOSES ≥ ₹50K</text>
+        </svg>
+        <div class="dcap">Fig 02 — The 7-day funnel. Every number is a daily checkbox, not a hope.</div>
+      </div>
+      <div class="note"><span class="tag">The principle</span>A 7-day close is not about persuasion. It is about putting enough qualified at-bats on the calendar that one of them says yes. Volume creates luck; speed converts it.</div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="container">
+      <div class="kicker">Market Map</div>
+      <h3 class="sec-title">Seven doors, ranked</h3>
+      <div class="tablecard">
+        <table>
+          <tr><th>Door</th><th>Status this week</th><th>Page</th></tr>
+          <tr><td>Hospitality vendors</td><td><span class="pill live" style="margin-right:10px;"><span class="dot"></span>Active</span> Door 1 of the 7-day close. Emails, calls, NCR meetings.</td><td class="price">P.05</td></tr>
+          <tr><td>Hotels &amp; MarComs</td><td><span class="pill live" style="margin-right:10px;"><span class="dot"></span>Active</span> Door 2. DMs + free teardowns + wedding-season engine.</td><td class="price">P.06</td></tr>
+          <tr><td>Founders &amp; startups</td><td><span class="pill" style="margin-right:10px;"><span class="dot"></span>Autopilot</span> Instantly sequence runs daily; calls taken when they come.</td><td class="price">P.07</td></tr>
+          <tr><td>Accounting firms</td><td><span class="pill" style="margin-right:10px;"><span class="dot"></span>Autopilot</span> Rides inside the founder sequence with AccountX proof.</td><td class="price">P.09</td></tr>
+          <tr><td>US/EU/Japan laundry</td><td><span class="pill" style="margin-right:10px;"><span class="dot"></span>Timer</span> Domains warming; launches week 3.</td><td class="price">P.08</td></tr>
+          <tr><td>D2C brands</td><td><span class="pill" style="margin-right:10px;"><span class="dot"></span>Inbound</span> Referral only. Never chased.</td><td class="price">P.10</td></tr>
+          <tr><td>Healthcare &amp; wellness</td><td><span class="pill" style="margin-right:10px;"><span class="dot"></span>Inbound</span> Dr. Navya referral chain only.</td><td class="price">P.11</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================== 7-DAY CLOSE ============================== -->
+<div class="page" id="close7">
+  <div class="container pagehead">
+    <div class="eyebrow">Page 02 — The Mission</div>
+    <h2>Close ₹50K in 7 days</h2>
+    <div class="role">Advance collected. Pakka means pakka.</div>
+    <p class="lede">One deal worth ₹50,000 or more, advance in the bank, within 7 days. Primary path: one big close. Fallback path: stack smaller wins (₹25K sprint + ₹25K project) to the same number. Every step below is a checkbox, in order.</p>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="kicker">Step 0 — The Weapon</div>
+      <h3 class="sec-title">One offer per door, priced to close</h3>
+      <p>A 7-day close dies when the buyer has to think about "scope." So both doors get ONE pre-packaged product with a fixed price and a start date. Nothing custom. The proposal is one page. The advance link is in the proposal.</p>
+      <div class="tablecard" style="margin-top:24px;">
+        <table>
+          <tr><th>Door</th><th>The packaged offer</th><th>Price &amp; terms</th></tr>
+          <tr><td>Vendors</td><td><strong>30-Day Hotel Pipeline Pilot.</strong> ICP + target list, outreach into my network of 1000+ hotel ownership groups &amp; GMs, copy, sending, reply handling — with a target of 8–10 qualified conversations in 30 days.</td><td class="price">₹50,000<br><em>50% to start</em></td></tr>
+          <tr><td>MarComs</td><td><strong>Wedding Season Lead Engine.</strong> Setup + first month: Meta &amp; Google campaigns, landing page, inquiry funnel routed to the banquet sales team. Nov–Feb wedding dates are being booked NOW — the urgency is real, not manufactured.</td><td class="price">₹50,000 first payment<br><em>then ₹35K/month</em></td></tr>
+          <tr><td>Fallback splits</td><td>Funnel teardown sprint ₹25K · event ROI campaign ₹50K · portfolio website ₹25–35K · pitch deck ₹15–20K. Stack any two to hit the number.</td><td class="price">₹15–50K each</td></tr>
+        </table>
+      </div>
+      <div class="note"><span class="tag">Honesty rule</span>"Target of 8–10 conversations" is a target, never a guarantee. Overpromising closes one deal and kills the referral engine forever. The pitch is strong enough without lying.</div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="container">
+      <div class="kicker">The Week</div>
+      <h3 class="sec-title">Day by day</h3>
+      <div class="diagram">
+        <svg viewBox="0 0 860 118" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+          <line x1="20" y1="58" x2="840" y2="58" stroke="#E0E0E0" stroke-width="2.5"/>
+          <g font-size="11" fill="#777" text-anchor="middle" font-weight="600">
+            <circle cx="70" cy="58" r="8" fill="#3A6B4A"/><text x="70" y="32" fill="#000">D1</text><text x="70" y="94">BUILD+FIRE</text>
+            <circle cx="190" cy="58" r="7" fill="#fff" stroke="#3A6B4A" stroke-width="2"/><text x="190" y="32" fill="#000">D2</text><text x="190" y="94">CALLS ON</text>
+            <circle cx="310" cy="58" r="7" fill="#fff" stroke="#3A6B4A" stroke-width="2"/><text x="310" y="32" fill="#000">D3</text><text x="310" y="94">BUMP+BOOK</text>
+            <circle cx="430" cy="58" r="7" fill="#fff" stroke="#3A6B4A" stroke-width="2"/><text x="430" y="32" fill="#000">D4</text><text x="430" y="94">MEETINGS</text>
+            <circle cx="550" cy="58" r="7" fill="#fff" stroke="#3A6B4A" stroke-width="2"/><text x="550" y="32" fill="#000">D5</text><text x="550" y="94">PROPOSALS</text>
+            <circle cx="670" cy="58" r="7" fill="#fff" stroke="#3A6B4A" stroke-width="2"/><text x="670" y="32" fill="#000">D6</text><text x="670" y="94">CLOSE</text>
+            <circle cx="790" cy="58" r="11" fill="#3A6B4A"/><text x="790" y="32" fill="#000">D7</text><text x="790" y="94" fill="#3A6B4A">COLLECT ₹</text>
+          </g>
+        </svg>
+        <div class="dcap">Fig 03 — The 7-day close timeline</div>
+      </div>
+
+      <div style="margin-top:28px;">
+        <div class="bigday">
+          <div class="dnum">Day 1 — Build &amp; Fire</div>
+          <h4>The list is the deal</h4>
+          <ul class="checklist">
+            <li><strong>Build the 100-vendor hit list, NCR-weighted</strong> — furniture &amp; FF&amp;E, kitchen equipment, linen &amp; mattresses, amenities, signage, uniforms, hotel tech. Sources: the event exhibitor list first, then IndiaMART, hotel-supplier directories, and exhibitor pages of HICSA / Hotelier India / FHRAI events. For each: company, decision-maker, email, phone if findable.</li>
+            <li><strong>Make the one-page Pipeline Pilot PDF</strong> — offer, price, testimonials, the Quick Clean numbers, start date, payment terms. One hour, not a design project.</li>
+            <li><strong>Fire wave 1:</strong> 35 vendor emails + 15 founder/accounting emails (autopilot quota) + 5 MarCom DMs + 20 LinkedIn requests.</li>
+            <li><strong>Evening: phone-number hunt</strong> for the top 30 vendors (websites, IndiaMART listings, LinkedIn). Tomorrow the calls start.</li>
+          </ul>
+        </div>
+        <div class="bigday">
+          <div class="dnum">Day 2 — Calls On</div>
+          <h4>Voice beats inbox</h4>
+          <ul class="checklist">
+            <li><strong>15 vendor calls</strong> (script below). Goal per call: not a sale — a 20-minute meeting booked.</li>
+            <li><strong>Wave 2:</strong> next 35 vendor emails + 15 autopilot + 5 MarCom DMs + 20 LinkedIn.</li>
+            <li><strong>Any MarCom who bites the free teardown gets it within 24 hours</strong> — three leaks, three fixes, delivered as a tight PDF or voice-note walkthrough.</li>
+          </ul>
+        </div>
+        <div class="bigday">
+          <div class="dnum">Day 3 — Bump &amp; Book</div>
+          <h4>Email two is where replies live</h4>
+          <ul class="checklist">
+            <li><strong>Bump every Day-1 email</strong> ("Bumping this up — happy to send the one-pager if a call's too much").</li>
+            <li><strong>15 more calls.</strong> Target state by tonight: 3+ meetings on the calendar for Day 4–5.</li>
+            <li><strong>Same-day proposal rule starts:</strong> any call that happens gets the one-page proposal within 2 hours, advance link included.</li>
+          </ul>
+        </div>
+        <div class="bigday">
+          <div class="dnum">Day 4 — Meetings</div>
+          <h4>Show up in person if it's NCR</h4>
+          <ul class="checklist">
+            <li><strong>Run the booked meetings.</strong> NCR vendors get offered an in-person visit — face-to-face closes 3× faster and almost nobody else offers it anymore.</li>
+            <li><strong>Meeting structure (20 min):</strong> 5 min their pipeline pain → 5 min the Quick Clean story → 5 min the Pilot, price said calmly → 5 min start date + advance. Then silence. The one who speaks after the price loses.</li>
+            <li><strong>Waves continue:</strong> 50 emails, 5 DMs, bumps, 10 calls.</li>
+          </ul>
+        </div>
+        <div class="bigday">
+          <div class="dnum">Day 5 — Proposal Pressure</div>
+          <h4>Every open conversation gets a decision date</h4>
+          <ul class="checklist">
+            <li><strong>Second bump</strong> on Day-2/3 emails. Final bump on Day-1 non-responders.</li>
+            <li><strong>Every outstanding proposal gets the honest deadline:</strong> "I'm starting with one client on Monday — if it's you, I need the advance by Sunday." True scarcity (capacity of one), stated plainly.</li>
+            <li><strong>Pipeline review at night:</strong> if zero proposals are out by end of Day 5 → activate fallback splits hard on Day 6 (teardown sprints, websites, decks to anyone warm).</li>
+          </ul>
+        </div>
+        <div class="bigday">
+          <div class="dnum">Day 6 — Close</div>
+          <h4>Handle the wobble</h4>
+          <ul class="checklist">
+            <li><strong>Call every proposal-holder.</strong> Don't wait for email. "Where are you on this — any blockers I can solve on this call?"</li>
+            <li><strong>Price wobble → trade scope, not price:</strong> "₹50K stands; I can shift the start a week" or "₹40K without the landing page." Never just discount — it reprices every future deal.</li>
+            <li><strong>If the big deal stalls:</strong> offer the ₹25K paid teardown sprint as the entry — half now, and it upgrades to the Pilot with the fee adjusted.</li>
+          </ul>
+        </div>
+        <div class="bigday">
+          <div class="dnum">Day 7 — Collect</div>
+          <h4>Advance in the bank = deal closed</h4>
+          <ul class="checklist">
+            <li><strong>The close is the UPI notification, not the verbal yes.</strong> Invoice sent on the call, paid on the call where possible.</li>
+            <li><strong>Schedule the kickoff for Monday morning</strong> — momentum is part of what they bought.</li>
+            <li><strong>If the week ends at zero closes:</strong> count what was built — replies, meetings, proposals. Three live proposals on Day 7 is not failure; it's a Week-2 close. The funnel rolls forward; the daily engine doesn't stop.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="kicker">The Call Script</div>
+      <h3 class="sec-title">30 seconds to a meeting</h3>
+      <div class="script">
+        <div class="script-head"><div class="sdots"><span></span><span></span><span></span></div><span class="script-title">Vendor cold call</span><span class="script-sub">Goal: book 20 minutes, nothing more</span></div>
+        <div class="script-body">"Hi [Name], Aman here — I headed marketing at Quick Clean Laundry Systems, we sell into the same hotels you do.
+
+Quick reason for the call: over two years I built their pipeline engine — owner and GM outreach that influenced about fifty crores of pipeline — and along the way built direct reach into a thousand-plus hotel ownership groups.
+
+I've gone independent and I'm taking exactly two companies that sell into hotels and running the same engine for them. I'm not pitching you on this call — I just want twenty minutes this week to show you how it worked and you can judge if it fits [Company]. Does Thursday or Friday work better?"
+
+[If "send me something first":] "Done — one-pager coming in five minutes. Can I pencil Thursday 4pm, and you cancel if the PDF doesn't impress you?"</div>
+      </div>
+      <div class="note"><span class="tag">Why the alternative close works</span>"Thursday or Friday?" converts 2–3× better than "are you free sometime?" — it makes the meeting the default and the date the only question. And "you can cancel if the PDF doesn't impress you" removes all risk from saying yes.</div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="container">
+      <div class="kicker">Closing Laws</div>
+      <h3 class="sec-title">Seven rules for seven days</h3>
+      <div class="rules">
+        <div class="card">
+          <h4>Always</h4>
+          <ul class="do">
+            <li>Proposal within 2 hours of every call. One page.</li>
+            <li>50% advance, UPI link inside the proposal.</li>
+            <li>Name a start date in every conversation.</li>
+            <li>Say the price calmly, then go silent.</li>
+            <li>Offer in-person for anything in NCR.</li>
+            <li>Reply to every inbound within 2 hours, 7am–11pm.</li>
+            <li>Log the numbers nightly — sends, replies, calls, proposals.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Never</h4>
+          <ul class="dont">
+            <li>Discount without trading scope.</li>
+            <li>Guarantee lead numbers — targets only.</li>
+            <li>Send a proposal longer than one page.</li>
+            <li>Wait for email when a phone number exists.</li>
+            <li>Let the job block get eaten — 2 hours stays protected.</li>
+            <li>Chase one "maybe" while the daily waves stop.</li>
+            <li>End a day without tomorrow's call list ready.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="targets">
+        <div class="card"><div class="n">350</div><div class="l">Emails in 7 days</div></div>
+        <div class="card"><div class="n">70</div><div class="l">Calls dialed</div></div>
+        <div class="card"><div class="n">3–4</div><div class="l">Proposals out</div></div>
+        <div class="card"><div class="n"><span class="ac">₹50K+</span></div><div class="l">Advance collected</div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================== DAILY TIMETABLE ============================== -->
+<div class="page" id="daily">
+  <div class="container pagehead">
+    <div class="eyebrow">Page 03 — Operating System</div>
+    <h2>The 15-hour day</h2>
+    <div class="role">Mornings send. Evenings study.</div>
+    <p class="lede">Your instinct was right — MarCom DMs, vendor research, job hours, laundry research, founder mails. Here it is sequenced so that revenue work gets the high-energy hours, the job track is walled off, and research never eats outreach time.</p>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="kicker">The Shape of the Day</div>
+      <h3 class="sec-title">Energy mapping</h3>
+      <div class="diagram">
+        <svg viewBox="0 0 860 218" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+          <g stroke-width="1.5" fill="rgba(58,107,74,0.08)" stroke="#3A6B4A">
+            <rect x="14"  y="36" width="152" height="116" rx="14"/>
+            <rect x="172" y="36" width="112" height="116" rx="14"/>
+            <rect x="412" y="36" width="122" height="116" rx="14"/>
+            <rect x="540" y="36" width="150" height="116" rx="14"/>
+          </g>
+          <rect x="290" y="36" width="116" height="116" rx="14" fill="#fff" stroke="#E0E0E0" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <rect x="696" y="36" width="150" height="116" rx="14" fill="#fff" stroke="#E0E0E0" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <g fill="#333" font-size="11" text-anchor="middle" font-weight="600">
+            <text x="90"  y="82">OUTREACH</text><text x="90"  y="100">WAVES</text><text x="90"  y="132" fill="#777" font-weight="400">8:00–11:30</text>
+            <text x="228" y="82">CALLS</text><text x="228" y="100">BLOCK 1</text><text x="228" y="132" fill="#777" font-weight="400">11:30–13:00</text>
+            <text x="348" y="82">JOB TRACK</text><text x="348" y="100">(WALLED)</text><text x="348" y="132" fill="#777" font-weight="400">14:00–16:00</text>
+            <text x="473" y="82">FOLLOW-UPS</text><text x="473" y="100">+ CALLS 2</text><text x="473" y="132" fill="#777" font-weight="400">16:00–18:00</text>
+            <text x="615" y="82">MEETINGS /</text><text x="615" y="100">DELIVERABLES</text><text x="615" y="132" fill="#777" font-weight="400">18:00–20:30</text>
+            <text x="771" y="82">AUTOPILOT +</text><text x="771" y="100">RESEARCH</text><text x="771" y="132" fill="#777" font-weight="400">21:00–23:00</text>
+          </g>
+          <text x="14" y="192" fill="#777" font-size="11" font-weight="600">GREEN = REVENUE PRESSURE · DASHED = PROTECTED / LOW-ENERGY WORK</text>
+        </svg>
+        <div class="dcap">Fig 04 — High-energy morning hours go to money work; research happens when tired hours arrive</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="container">
+      <div class="kicker">Hour by Hour</div>
+      <h3 class="sec-title">The default day, week 1</h3>
+      <div class="timetable">
+        <div class="trow"><span class="t">07:30–08:00</span><span>Wake, ready, scan replies that came overnight. No deep work — just triage and flag.</span></div>
+        <div class="trow"><span class="t">08:00–09:30</span><span><strong>Vendor email wave:</strong> 35 personalized sends (event-list names first, researched list after) + 20 LinkedIn requests with one-liners.</span></div>
+        <div class="trow"><span class="t">09:30–10:30</span><span><strong>MarCom block:</strong> 5 personalized DMs + 10 minutes of being genuinely useful in the group. Then autopilot quota: 15 founder/accounting emails queued in Instantly.</span></div>
+        <div class="trow"><span class="t">10:30–11:30</span><span><strong>Bumps:</strong> day-3 and day-8 follow-ups on every prior wave. This hour produces more replies than any other hour of the day.</span></div>
+        <div class="trow"><span class="t">11:30–13:00</span><span><strong>Calls block 1:</strong> 10–15 vendor dials from yesterday evening's list. Goal: meetings booked, not deals closed.</span></div>
+        <div class="trow"><span class="t">13:00–14:00</span><span>Lunch + walk. Real break — the afternoon needs a fresh brain.</span></div>
+        <div class="trow protected"><span class="t">14:00–16:00</span><span><strong>JOB TRACK — walled off:</strong> interview prep for the live process, 1–2 high-fit applications with direct founder/HM mails. Freelance work does not enter this block, ever.</span></div>
+        <div class="trow"><span class="t">16:00–17:00</span><span><strong>Reply handling:</strong> every inbound answered, every call that happened gets its one-page proposal (2-hour rule).</span></div>
+        <div class="trow"><span class="t">17:00–18:00</span><span><strong>Calls block 2:</strong> second dial attempts, MarCom voice calls where DMs turned warm.</span></div>
+        <div class="trow"><span class="t">18:00–20:30</span><span><strong>Meetings &amp; deliverables:</strong> booked calls / in-person NCR meetings land here; otherwise free teardowns, proposals, and the Pilot one-pager get built and refined.</span></div>
+        <div class="trow"><span class="t">20:30–21:00</span><span>Dinner.</span></div>
+        <div class="trow"><span class="t">21:00–22:30</span><span><strong>Research block (tired-hours work):</strong> tomorrow's 30 vendor phone numbers, next 50 list entries, US/EU/Japan laundry company research, funding-announcement scan (who raised early-stage this week → into the founder list).</span></div>
+        <div class="trow"><span class="t">22:30–23:00</span><span><strong>Scoreboard:</strong> log sends / replies / calls / meetings / proposals. Write tomorrow's call list. Stop.</span></div>
+      </div>
+      <div class="note"><span class="tag">The one law of this timetable</span>Research is a tired-hours activity. The classic trap of week one is "researching" for six fresh morning hours and outreaching for one tired evening hour. This schedule makes that impossible: mornings send, evenings study.</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="kicker">Daily Quotas</div>
+      <h3 class="sec-title">Non-negotiable minimums</h3>
+      <div class="targets" style="margin-top:8px;">
+        <div class="card"><div class="n">50</div><div class="l">Emails sent (35 vendor + 15 autopilot)</div></div>
+        <div class="card"><div class="n">5</div><div class="l">MarCom DMs</div></div>
+        <div class="card"><div class="n">10<span class="ac">+</span></div><div class="l">Calls dialed</div></div>
+        <div class="card"><div class="n"><span class="ac">100%</span></div><div class="l">Replies answered within 2 hrs</div></div>
+      </div>
+      <p style="margin-top:24px;">Hit the four quotas and the day was a success regardless of outcomes — replies and closes are downstream of inputs, and inputs are the only thing fully in your control. Miss a quota and nothing else done that day compensates for it.</p>
+    </div>
+  </section>
+</div>
+
+<!-- ============================== 30-DAY PLAN ============================== -->
+<div class="page" id="plan">
+  <div class="container pagehead">
+    <div class="eyebrow">Page 04 — Horizon</div>
+    <h2>The 30-day plan</h2>
+    <div class="role">Sprint, deliver, launch, stabilize.</div>
+    <p class="lede">Week 1 is the 7-day close sprint (its own page). Weeks 2–4 turn whatever week 1 produced — closes, proposals, or just replies — into stable recurring revenue.</p>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="kicker">Week 1</div>
+      <h3 class="sec-title">The sprint</h3>
+      <p>Run the ₹50K-in-7-days page exactly as written: build and fire, calls on, bump and book, meetings, proposals, close, collect. Parallel quiet tasks: Instantly domain warmup for the laundry campaign, testimonials placed into the one-pager, portfolio "Work with me" section fixed.</p>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="container">
+      <div class="kicker">Week 2</div>
+      <h3 class="sec-title">Deliver loud, widen the funnel</h3>
+      <ul class="checklist">
+        <li><strong>If a deal closed:</strong> over-deliver visibly in week one of the engagement — the first-week win becomes the case study that closes clients #2 and #3.</li>
+        <li><strong>Roll every open proposal</strong> to a decision with the honest capacity line.</li>
+        <li><strong>Founder sequence wave 2:</strong> next 200 contacts, copy refined from reply data.</li>
+        <li><strong>Laundry list finalized:</strong> 100–150 companies across US, Europe, and Japan (Japan note: email formality matters — shorter, more formal, title-first).</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="kicker">Week 3</div>
+      <h3 class="sec-title">Launch the slow channel</h3>
+      <ul class="checklist">
+        <li><strong>US/EU/Japan laundry campaign launches</strong> — 8–10 deeply personalized sends/day on warmed domains.</li>
+        <li><strong>Ask every "no" for a referral</strong> — "who do you know with this problem?" costs nothing and compounds.</li>
+        <li><strong>Dr. Navya referral chain activated</strong> (healthcare page) — one message, ten minutes.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="container">
+      <div class="kicker">Week 4</div>
+      <h3 class="sec-title">Stabilize and raise</h3>
+      <ul class="checklist">
+        <li><strong>Target state: 1–2 retainers live, ₹50K+/month combined.</strong></li>
+        <li><strong>Starter pricing expires</strong> — all new conversations quote standard rates.</li>
+        <li><strong>Funnel review:</strong> sends → replies → calls → closes per channel; double the winner, cut the loser.</li>
+        <li><strong>Interview leverage:</strong> walk into every remaining interview as a consultant with clients, not a candidate with a gap.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- ============================== VENDORS ============================== -->
+<div class="page" id="vendors">
+  <div class="container pagehead">
+    <div class="eyebrow">Page 05 — Door 1</div>
+    <h2>Hospitality vendors</h2>
+    <div class="role">They spend lakhs to reach the people on your list.</div>
+    <p class="lede">Companies selling into hotels: furniture &amp; FF&amp;E, kitchen equipment, linen &amp; mattresses, amenities, signage, uniforms, hotel tech, facility services. <span class="pill live" style="margin-left:6px;vertical-align:middle;"><span class="dot"></span>Active — 7-day close</span></p>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="kicker">Why This Door</div>
+      <h3 class="sec-title">The unanswerable pitch</h3>
+      <p>Two years at Quick Clean doing exactly what these companies struggle with — pipeline from hotel owners, GMs, purchase heads. Proof: <strong>40% SQL lift, 30+ SQLs/quarter, ₹50 Cr influenced pipeline</strong>. Asset: <strong>direct reach into 1000+ hotel ownership groups</strong> — never sold, never pitched directly; its value is access on behalf of clients.</p>
+      <div class="offer"><span class="qmark">"</span><span>I spent two years generating hospitality pipeline from the inside — and I have direct reach into 1000+ hotel ownership groups. I'll run the 30-Day Pipeline Pilot for you: ₹50,000, starting Monday.</span></div>
+      <div class="stats">
+        <div class="stat"><div class="stat-num">40<span class="ac">%</span></div><div class="stat-desc">SQL conversion lift at Quick Clean</div></div>
+        <div class="stat"><div class="stat-num">₹50 <span class="ac">Cr</span></div><div class="stat-desc">Pipeline influenced</div></div>
+        <div class="stat"><div class="stat-num">1000<span class="ac">+</span></div><div class="stat-desc">Hotel ownership groups in direct reach</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="container">
+      <div class="kicker">Services &amp; Prices</div>
+      <h3 class="sec-title">What they buy</h3>
+      <div class="tablecard">
+        <table>
+          <tr><th>Service</th><th>Included</th><th>Price</th></tr>
+          <tr><td>30-Day Pipeline Pilot</td><td>ICP + list, outreach into the hotel network, copy, sending, reply handling. Target: 8–10 qualified conversations.</td><td class="price">₹50K · <em>50% adv</em></td></tr>
+          <tr><td>Ongoing engine</td><td>Pilot continues monthly with meetings booked on their calendar.</td><td class="price">₹40–60K / month</td></tr>
+          <tr><td>Event ROI campaign</td><td>Pre-event outreach + meeting booking + post-event nurture around one expo.</td><td class="price">₹50–75K / event</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="kicker">Channel</div>
+      <h3 class="sec-title">List → email → call → NCR meeting</h3>
+      <ul class="checklist">
+        <li><strong>List sources:</strong> event exhibitor list first (warmest), then IndiaMART supplier categories, FHRAI / Hotelier India / HICSA exhibitor directories, "hotel furniture manufacturer Delhi NCR"-type searches.</li>
+        <li><strong>Mid-size vendors</strong> get the freelance pitch (founder/sales head decides in one call). <strong>Large corporates</strong> (LG, Jaquar) get the role-angle email — referral into their hospitality verticals.</li>
+        <li><strong>NCR companies get the in-person offer.</strong> Almost nobody offers to show up anymore; it closes 3× faster.</li>
+      </ul>
+      <div class="script">
+        <div class="script-head"><div class="sdots"><span></span><span></span><span></span></div><span class="script-title">Core email — mid-size vendor</span><span class="script-sub">Subject: Reaching hotel owners — from someone who did it at Quick Clean</span></div>
+        <div class="script-body">Hi [Name],
+
+[If from event list: "We exhibited alongside each other at [event]" / If researched: "You sell into the same hotels I spent two years marketing to"] — I was leading marketing at Quick Clean Laundry Systems.
+
+Over two years there I built their demand-gen engine for hotels and healthcare: outreach to owners, GMs and purchase heads that improved SQL conversion by 40% and influenced a ₹50 Cr pipeline — and built direct reach into 1000+ hotel ownership groups along the way.
+
+I've gone independent and I'm taking exactly two companies that sell into hospitality and running the same engine for them — a 30-day pilot with qualified conversations as the output.
+
+Worth 20 minutes this week? Thursday or Friday work on my side.
+
+Aman Raj · +91 73582 58229</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================== HOTELS & MARCOMS ============================== -->
+<div class="page" id="hotels">
+  <div class="container pagehead">
+    <div class="eyebrow">Page 06 — Door 2</div>
+    <h2>Hotels &amp; MarComs</h2>
+    <div class="role">Their number. Your skill set.</div>
+    <p class="lede">Marketing heads of 4–5 star properties, via the WhatsApp group. Status honest: member, not known by name yet — so every DM must carry its own weight, and group presence gets built in parallel (10 useful minutes a day). <span class="pill live" style="margin-left:6px;vertical-align:middle;"><span class="dot"></span>Active — 7-day close</span></p>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="kicker">Why This Door</div>
+      <h3 class="sec-title">Banquets, weddings, F&amp;B</h3>
+      <p>Banquet and wedding revenue is where a MarCom personally owns a target and chronically needs inquiries. It's pure performance marketing — Meta + Google, landing pages, funnels — the Bertrand &amp; Bernard skill set (<strong>2.5× ROAS</strong>) spoken in hotel language learned over two years at Quick Clean. And the timing is real: <strong>Nov–Feb wedding dates are being booked right now</strong> — June outreach is exactly when a venue's lead engine matters most.</p>
+      <div class="offer"><span class="qmark">"</span><span>Qualified wedding and banquet inquiries landing directly with your sales team — the Wedding Season Lead Engine, ₹50K setup + first month, live in 10 days.</span></div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="container">
+      <div class="kicker">Services &amp; Prices</div>
+      <h3 class="sec-title">What they buy</h3>
+      <div class="tablecard">
+        <table>
+          <tr><th>Service</th><th>Included</th><th>Price</th></tr>
+          <tr><td>Free funnel teardown</td><td>20-min audit: banquet landing page, "wedding venue [city]" Google presence, inquiry form, Meta ads library. Three leaks + fixes, delivered in 24 hrs. The conversion weapon.</td><td class="price"><em>FREE</em></td></tr>
+          <tr><td>Wedding Season Lead Engine</td><td>Setup + month 1: campaigns, landing page, inquiry routing to banquet sales.</td><td class="price">₹50K first payment<br><em>then ₹35K/mo + spend</em></td></tr>
+          <tr><td>F&amp;B sprint</td><td>Seasonal push: brunches, festivals, launches. 4–6 weeks.</td><td class="price">₹25–40K / sprint</td></tr>
+          <tr><td>Pre-opening marketing</td><td>New property launch: positioning + digital + campaigns. Sourced via group intel.</td><td class="price">₹75K–1.5L / project</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="kicker">Channel</div>
+      <h3 class="sec-title">DMs only — never pitch the group</h3>
+      <p>5 personalized DMs a day. Banquet offer → MarComs at standalone/small-group properties (they control budgets). Intel ask (hiring + pre-opening properties) → senior people at big chains. One message per person, never both. If a teardown is accepted, it ships within 24 hours and it ships <em>good</em> — a great free audit converts to a retainer more reliably than any pitch.</p>
+      <div class="script">
+        <div class="script-head"><div class="sdots"><span></span><span></span><span></span></div><span class="script-title">WhatsApp DM — banquet offer</span><span class="script-sub">To: standalone / small-group MarComs</span></div>
+        <div class="script-body">Hi [Name], Aman here from the MarCom group — I was heading marketing at Quick Clean (we work with a lot of properties in your segment).
+
+I've gone independent and I'm doing one thing for hotels right now: performance campaigns for banquets, weddings and F&B — qualified inquiries landing directly with your sales team, right as the Nov–Feb booking season opens.
+
+Not pitching blind — happy to do a free 20-min teardown of [Property]'s banquet/wedding inquiry funnel and show exactly where bookings are leaking. Useful → great. Not → you lose nothing.
+
+Worth a quick call this week?</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================== FOUNDERS ============================== -->
+<div class="page" id="founders">
+  <div class="container pagehead">
+    <div class="eyebrow">Page 07 — Autopilot</div>
+    <h2>Founders &amp; startups</h2>
+    <div class="role">Freelance pipeline and job channel, in one motion.</div>
+    <p class="lede">YC-backed and funded Indian startups. 15 emails/day run through Instantly inside the morning block; nightly research adds fresh names from the week's funding announcements. Calls get taken hot whenever they land — and some of these calls end in "would you join us full-time?"</p>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="kicker">Why This Door</div>
+      <h3 class="sec-title">The AccountX story is founder language</h3>
+      <p><strong>0-to-1 outbound engine in 15 days · 70–80 qualified leads/month · 10 markets.</strong> Speed and numbers — exactly how founders evaluate. One offer, one price, no menu. The meta-pitch closes itself: "this very email reaching you is my product working."</p>
+      <div class="offer"><span class="qmark">"</span><span>I build and run your outbound lead-gen system — list, copy, infrastructure, sending, booked meetings on your calendar. ₹40–60K setup + ₹35–60K/month. Starter: ₹25–40K/month for 30 days.</span></div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="container">
+      <div class="kicker">Mechanics</div>
+      <h3 class="sec-title">The autopilot routine</h3>
+      <ul class="checklist">
+        <li><strong>Daily quota:</strong> 15 sends inside the 50/day capacity. Sequence: day 0, bump day 3–4, final day 8–9.</li>
+        <li><strong>Nightly research (tired-hours block):</strong> scan the week's early-stage funding news — every newly funded B2B startup goes into the list. Funded = budget + urgency to show traction.</li>
+        <li><strong>Fractional GTM upsell</strong> (₹75K–1.5L/month, 2–3 days a week) for any founder who wants more than outbound — and it converts to full-time offers more often than interviews do.</li>
+        <li><strong>Every call ends with two doors open:</strong> the retainer, or "we're actually hiring." Both outcomes win.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- ============================== LAUNDRY ============================== -->
+<div class="page" id="laundry">
+  <div class="container pagehead">
+    <div class="eyebrow">Page 08 — On a Timer</div>
+    <h2>US / EU / Japan laundry</h2>
+    <div class="role">A category of one.</div>
+    <p class="lede">Commercial laundry abroad: OPL equipment dealers, linen &amp; uniform rental, laundromat chains, route-based textile services. Mid-size, old-school, good margins, weak marketing. Domains warm now; launch is week 3.</p>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="kicker">Why This Door</div>
+      <h3 class="sec-title">Nobody else can write this sentence</h3>
+      <p><strong>"I ran marketing for India's largest commercial laundry company — I know your buyer, your sales cycle, your objections."</strong> One client at $1,500–2,500/month is ₹1.25–2L — a single close covers the entire monthly burn. The channel can equally produce a <strong>remote job offer</strong>; either outcome solves the problem. India angle too: other Indian commercial laundry players and OPL suppliers are fair targets with the same story (competitors of the old employer get pitched on skill, never on confidential information — that line never gets crossed).</p>
+      <div class="offer"><span class="qmark">"</span><span>I ran marketing for India's largest commercial laundry company — I'll build the demand-gen engine for yours.</span></div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="container">
+      <div class="kicker">Services &amp; Prices</div>
+      <h3 class="sec-title">What they buy</h3>
+      <div class="tablecard">
+        <table>
+          <tr><th>Service</th><th>Included</th><th>Price</th></tr>
+          <tr><td>Demand-gen engine</td><td>ICP, outbound to hotels/healthcare/facility buyers in their region, copy, infra, qualified meetings.</td><td class="price">$1,500–2,500 / mo</td></tr>
+          <tr><td>Marketing audit</td><td>Entry offer: website + SEO + lead-flow teardown with a 90-day roadmap. Converts to the retainer.</td><td class="price">$400–600</td></tr>
+          <tr><td>Remote marketing role</td><td>The parallel outcome — a laundry/linen company hiring a remote lead who already knows the industry.</td><td class="price"><em>Salary</em></td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="kicker">Channel</div>
+      <h3 class="sec-title">Small list, deep personalization, three geographies</h3>
+      <ul class="checklist">
+        <li><strong>Week 1–2 (now):</strong> domains warming; nightly research builds the 100–150 company list across US, Europe, Japan.</li>
+        <li><strong>Week 3:</strong> launch — 8–10 deeply personalized sends/day referencing their region, service lines, buyers.</li>
+        <li><strong>Japan note:</strong> shorter, more formal emails; titles and company name first; patience on response cycles. Europe overlaps the Indian workday; US calls land in the evening block.</li>
+        <li><strong>Patience rule:</strong> this is the slow, high-ticket channel — the week's cash pressure is carried by Doors 1 and 2, never by this one.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- ============================== ACCOUNTING ============================== -->
+<div class="page" id="accounting">
+  <div class="container pagehead">
+    <div class="eyebrow">Page 09 — Autopilot</div>
+    <h2>Accounting &amp; CA firms</h2>
+    <div class="role">Inside knowledge, twice over.</div>
+    <p class="lede">Mid-size CA firms in India and outsourced accounting/tax shops serving the UK, US, UAE, Australia. Rides inside the founder sequence — same engine, different proof story.</p>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="kicker">Why This Door</div>
+      <h3 class="sec-title">The closing sentence</h3>
+      <p>Built the entire 0-to-1 growth engine inside AccountX — site, brand, country-wise ICP, outbound across 10 markets, <strong>70–80 qualified leads/month</strong> — and built Jain &amp; Sharma's site as a client. The sentence that does the work: "I built this exact system for a global accounting firm and it produced 70–80 qualified leads a month."</p>
+      <div class="offer"><span class="qmark">"</span><span>The outbound engine I built for a global accounting firm — rebuilt and run for yours. ₹30–50K/month India · $800–1,200/month global.</span></div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="container">
+      <div class="kicker">Channel</div>
+      <h3 class="sec-title">Two warm moves + the autopilot ride</h3>
+      <ul class="checklist">
+        <li><strong>Message AccountX partners (Subhajit, Satish)</strong> about running outbound again, even part-time — a former client re-hiring is the fastest revenue that exists. Ten minutes, week 1.</li>
+        <li><strong>Ask Jain &amp; Sharma for referrals</strong> — every CA firm knows ten more CA firms.</li>
+        <li><strong>Cold segment rides inside the founder Instantly motion</strong> — accounting-firm list, AccountX proof story in the copy. No separate campaign needed.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- ============================== D2C ============================== -->
+<div class="page" id="d2c">
+  <div class="container pagehead">
+    <div class="eyebrow">Page 10 — Inbound Only</div>
+    <h2>D2C brands</h2>
+    <div class="role">Never chased. Never refused.</div>
+    <p class="lede">Shopify-led brands doing ₹2–10L/month, burning money on badly run Meta ads. Most crowded market of the seven — cold hours never go here.</p>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="kicker">The Position</div>
+      <h3 class="sec-title">Proven skill, crowded market</h3>
+      <p>Proof is real — <strong>2.5× ROAS, ~$20K/month Meta spend managed, Shopify CRO at Bertrand &amp; Bernard</strong> — but thousands of freelancers pitch D2C daily. When a brand arrives via referral or the portfolio, the close rate is high and the work is familiar.</p>
+      <div class="offer"><span class="qmark">"</span><span>2.5× ROAS is the floor already hit — Meta campaigns plus the funnel fixes that make ad spend convert.</span></div>
+      <div class="tablecard" style="margin-top:24px;">
+        <table>
+          <tr><th>Service</th><th>Included</th><th>Price</th></tr>
+          <tr><td>Performance retainer</td><td>Meta (+ Google) management, creative testing, weekly reporting.</td><td class="price">₹30–50K/mo + spend</td></tr>
+          <tr><td>CRO sprint</td><td>Landing pages, A/B tests, checkout fixes — 4 weeks.</td><td class="price">₹25–40K</td></tr>
+          <tr><td>Store / website build</td><td>The quiet add-on. Never the headline; cash is cash.</td><td class="price">₹20–40K</td></tr>
+        </table>
+      </div>
+      <div class="note"><span class="tag">Channel</span>Portfolio carries the offer; Anand Bernard is the referral source — the testimonial is live, the ask is "who in your client network needs campaign help right now?"</div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================== HEALTHCARE ============================== -->
+<div class="page" id="health">
+  <div class="container pagehead">
+    <div class="eyebrow">Page 11 — Inbound Only</div>
+    <h2>Healthcare &amp; wellness</h2>
+    <div class="role">Sell to practices, not practitioners.</div>
+    <p class="lede">Psychologists and therapists — and more importantly the practices around them: multi-therapist mental health clinics, dental and skin clinics, diagnostics, wellness studios. Same buyer psychology as a solo practitioner, five times the budget.</p>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="kicker">The Position</div>
+      <h3 class="sec-title">Double proof, careful targeting</h3>
+      <p>The <strong>Dr. Navya site</strong> is live work for a practitioner, and Quick Clean meant <strong>two years selling into healthcare</strong>. Their need is the existing skill set: being found for "therapist near me" / "dental clinic [area]", ads that fill appointment slots, a site that converts a nervous first visitor into a booking. A solo psychologist budgets ₹10–20K and agonizes; a four-therapist clinic thinks ₹30–50K and decides fast. Solos are accepted by referral, never chased.</p>
+      <div class="offer"><span class="qmark">"</span><span>Appointments, not just visibility — a Google presence and ad engine that fills your booking calendar.</span></div>
+      <div class="tablecard" style="margin-top:24px;">
+        <table>
+          <tr><th>Service</th><th>Included</th><th>Price</th></tr>
+          <tr><td>Local lead-gen retainer</td><td>Google Business Profile, local SEO, Google ads for bookings, reporting. Clinics &amp; multi-practitioner practices.</td><td class="price">₹25–40K/mo + spend</td></tr>
+          <tr><td>Practice website</td><td>The Dr. Navya offer: trust-building site with booking flow.</td><td class="price">₹20–35K</td></tr>
+          <tr><td>Launch package</td><td>New clinic/branch: site + Google + first campaigns, one bundle.</td><td class="price">₹50–75K</td></tr>
+        </table>
+      </div>
+      <div class="note"><span class="tag">The one action this week</span>Ten minutes: message Dr. Navya — testimonial confirmed in the one-pager, plus "who in your circle struggles to get found online or fill appointments?" One happy client's forward into a doctors' WhatsApp group beats a hundred cold emails.</div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="container">
+    <b>Aman Raj — Revenue Playbook v3</b>
+    <span>Quotas daily · Scoreboard nightly · Pakka means pakka</span>
+  </div>
+</footer>
+
+<script>
+  const buttons = document.querySelectorAll('.navtabs button');
+  const pages = document.querySelectorAll('.page');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      pages.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.page).classList.add('active');
+      window.scrollTo({top:0, behavior:'instant'});
+    });
+  });
+</script>
+
+</body>
+</html>
